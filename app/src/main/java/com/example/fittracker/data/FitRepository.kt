@@ -7,10 +7,19 @@ import com.example.fittracker.data.model.Workout
 import com.example.fittracker.data.model.WorkoutExercise
 import com.example.fittracker.data.model.WorkoutExerciseWithExercise
 import com.example.fittracker.data.model.WorkoutSet
+import com.example.fittracker.data.remote.ExerciseApi
+import com.example.fittracker.data.remote.toExercise
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
-/** Единая точка доступа к данным: ViewModel не знает про DAO напрямую. */
-class FitRepository(db: AppDatabase) {
+/** Результат загрузки каталога из сети. */
+data class ImportResult(val total: Int, val added: Int)
+
+/** Сервер вернул корректный ответ, но без упражнений. */
+class EmptyCatalogException : Exception("Empty exercise catalog")
+
+/** Единая точка доступа к данным: ViewModel не знает про DAO и Retrofit напрямую. */
+class FitRepository(db: AppDatabase, private val exerciseApi: ExerciseApi) {
     private val userDao = db.userDao()
     private val exerciseDao = db.exerciseDao()
     private val workoutDao = db.workoutDao()
@@ -25,6 +34,41 @@ class FitRepository(db: AppDatabase) {
     fun workoutExercises(workoutId: Long): Flow<List<WorkoutExerciseWithExercise>> =
         workoutExerciseDao.observeByWorkout(workoutId)
     fun sets(workoutId: Long): Flow<List<WorkoutSet>> = setDao.observeByWorkout(workoutId)
+
+    // ---- Сеть ----
+    /**
+     * Загружает каталог упражнений с сервера и добавляет в локальную БД те,
+     * которых там ещё нет (сравнение по названию). Исключения сети пробрасываются наверх.
+     */
+    suspend fun refreshExercisesFromNetwork(): ImportResult {
+        val russianId = findRussianLanguageId()
+        var remote = exerciseApi.getExercises(language = russianId).results.orEmpty()
+            .mapNotNull { it.toExercise(listOf(russianId)) }
+        // Если русских переводов нет, показываем английские.
+        if (remote.isEmpty()) {
+            remote = exerciseApi.getExercises(language = ExerciseApi.LANGUAGE_ENGLISH).results.orEmpty()
+                .mapNotNull { it.toExercise(listOf(ExerciseApi.LANGUAGE_ENGLISH)) }
+        }
+        if (remote.isEmpty()) throw EmptyCatalogException()
+
+        val existing = exerciseDao.getAllNames().map { it.lowercase() }.toHashSet()
+        val fresh = remote
+            .distinctBy { it.name.lowercase() }
+            .filter { it.name.lowercase() !in existing }
+        fresh.forEach { exerciseDao.insert(it) }
+        return ImportResult(total = remote.size, added = fresh.size)
+    }
+
+    /** id русского языка на сервере; при ошибке запроса используется значение по умолчанию. */
+    private suspend fun findRussianLanguageId(): Int = try {
+        exerciseApi.getLanguages().results.orEmpty()
+            .firstOrNull { it.shortName.equals("ru", ignoreCase = true) }?.id
+            ?: ExerciseApi.LANGUAGE_RUSSIAN_DEFAULT
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        ExerciseApi.LANGUAGE_RUSSIAN_DEFAULT
+    }
 
     // ---- Create / Update (id == 0 -> новая запись) ----
     suspend fun save(user: User): Long =

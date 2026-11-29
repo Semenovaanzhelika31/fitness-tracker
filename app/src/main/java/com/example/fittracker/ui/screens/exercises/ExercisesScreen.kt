@@ -14,8 +14,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,46 +46,88 @@ import com.example.fittracker.data.model.Exercise
 import com.example.fittracker.data.model.ExerciseCategory
 import com.example.fittracker.ui.components.ConfirmDeleteDialog
 import com.example.fittracker.ui.components.EditDeleteButtons
-import com.example.fittracker.ui.components.EmptyState
 import com.example.fittracker.ui.components.OptionChips
 import com.example.fittracker.ui.components.ScreenTitle
 
 @Composable
 fun ExercisesScreen(viewModel: ExercisesViewModel = viewModel()) {
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
+    val network by viewModel.network.collectAsStateWithLifecycle()
     var showForm by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Exercise?>(null) }
     var deleting by remember { mutableStateOf<Exercise?>(null) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val isLoading = network is NetworkState.Loading
+
+    // Успех показываем коротким сообщением; ошибка остаётся на экране с кнопкой «Повторить».
+    LaunchedEffect(network) {
+        val state = network
+        if (state is NetworkState.Success) {
+            snackbarHostState.showSnackbar(state.message)
+            viewModel.consumeNetworkMessage()
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = { editing = null; showForm = true }) {
                 Icon(Icons.Filled.Add, contentDescription = "Добавить упражнение")
             }
         }
     ) { padding ->
-        if (exercises.isEmpty()) {
-            EmptyState(
-                text = "Упражнений пока нет. Нажмите «+», чтобы добавить первое.",
-                modifier = Modifier.padding(padding)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                item { ScreenTitle(stringResource(R.string.exercises_title)) }
-                items(exercises, key = { it.id }) { exercise ->
-                    ExerciseCard(
-                        exercise = exercise,
-                        onEdit = { editing = exercise; showForm = true },
-                        onDelete = { deleting = exercise }
+        LazyColumn(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item { ScreenTitle(stringResource(R.string.exercises_title)) }
+            item {
+                OutlinedButton(
+                    onClick = viewModel::loadFromNetwork,
+                    enabled = !isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.CloudDownload, contentDescription = null)
+                    Text("Загрузить каталог из сети", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+            if (isLoading) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text("Загружаем упражнения…", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            (network as? NetworkState.Error)?.let { error ->
+                item {
+                    ErrorBanner(
+                        message = error.message,
+                        onRetry = viewModel::loadFromNetwork,
+                        onDismiss = viewModel::consumeNetworkMessage
                     )
                 }
+            }
+            if (exercises.isEmpty() && !isLoading) {
+                item {
+                    Text(
+                        "Упражнений пока нет. Загрузите каталог из сети или нажмите «+», чтобы добавить своё.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(vertical = 16.dp)
+                    )
+                }
+            }
+            items(exercises, key = { it.id }) { exercise ->
+                ExerciseCard(
+                    exercise = exercise,
+                    onEdit = { editing = exercise; showForm = true },
+                    onDelete = { deleting = exercise }
+                )
             }
         }
     }
@@ -99,6 +148,26 @@ fun ExercisesScreen(viewModel: ExercisesViewModel = viewModel()) {
             onConfirm = { viewModel.delete(exercise); deleting = null },
             onDismiss = { deleting = null }
         )
+    }
+}
+
+@Composable
+private fun ErrorBanner(message: String, onRetry: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onRetry) { Text("Повторить") }
+                TextButton(onClick = onDismiss) { Text("Скрыть") }
+            }
+        }
     }
 }
 

@@ -8,6 +8,7 @@ import com.example.fittracker.data.model.User
 import com.example.fittracker.data.prefs.SettingsState
 import com.example.fittracker.data.prefs.ThemeMode
 import com.example.fittracker.data.prefs.UserSettings
+import com.example.fittracker.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -45,6 +46,22 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     fun selectUser(user: User) = settingsStore.setCurrentUser(user.id)
     fun setThemeMode(mode: ThemeMode) = settingsStore.setThemeMode(mode)
     fun setCountdownSeconds(seconds: Int) = settingsStore.setCountdownSeconds(seconds)
-    fun setRemindersEnabled(enabled: Boolean) = settingsStore.setRemindersEnabled(enabled)
-    fun setReminderTime(hour: Int, minute: Int) = settingsStore.setReminderTime(hour, minute)
+
+    /** Включает или выключает напоминание и сразу ставит или снимает будильник. */
+    fun setRemindersEnabled(enabled: Boolean) {
+        settingsStore.setRemindersEnabled(enabled)
+        if (enabled) {
+            val s = settingsStore.state.value
+            ReminderScheduler.schedule(application, s.reminderHour, s.reminderMinute)
+        } else {
+            ReminderScheduler.cancel(application)
+        }
+    }
+
+    fun setReminderTime(hour: Int, minute: Int) {
+        settingsStore.setReminderTime(hour, minute)
+        if (settingsStore.state.value.remindersEnabled) {
+            ReminderScheduler.schedule(application, hour, minute)
+        }
+    }
 }

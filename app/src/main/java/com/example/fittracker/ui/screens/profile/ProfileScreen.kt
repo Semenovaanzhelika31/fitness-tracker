@@ -1,5 +1,9 @@
 package com.example.fittracker.ui.screens.profile
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +22,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +43,7 @@ import com.example.fittracker.R
 import com.example.fittracker.data.model.Goal
 import com.example.fittracker.data.model.User
 import com.example.fittracker.data.prefs.ThemeMode
+import com.example.fittracker.notifications.ReminderNotifier
 import com.example.fittracker.ui.components.ConfirmDeleteDialog
 import com.example.fittracker.ui.components.EditDeleteButtons
 import com.example.fittracker.ui.components.OptionChips
@@ -50,6 +57,10 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
     var showForm by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<User?>(null) }
     var deleting by remember { mutableStateOf<User?>(null) }
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* Если пользователь отказал, уведомление просто не будет показано. */ }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -127,7 +138,13 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                 Text("Напоминания о тренировке", modifier = Modifier.weight(1f))
                 Switch(
                     checked = settings.remindersEnabled,
-                    onCheckedChange = viewModel::setRemindersEnabled
+                    onCheckedChange = { enabled ->
+                        viewModel.setRemindersEnabled(enabled)
+                        // На Android 13+ уведомления требуют разрешения пользователя.
+                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
                 )
             }
         }
@@ -150,6 +167,11 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     onChange = { viewModel.setReminderTime(settings.reminderHour, it) },
                     valueText = { "%02d".format(it) }
                 )
+            }
+            item {
+                OutlinedButton(onClick = { ReminderNotifier.show(context) }) {
+                    Text("Показать тестовое уведомление")
+                }
             }
         }
     }

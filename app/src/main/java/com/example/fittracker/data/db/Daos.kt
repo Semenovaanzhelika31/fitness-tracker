@@ -42,6 +42,9 @@ interface ExerciseDao {
 
     @Query("SELECT * FROM exercises ORDER BY name")
     fun observeAll(): Flow<List<Exercise>>
+
+    @Query("SELECT name FROM exercises")
+    suspend fun getAllNames(): List<String>
 }
 
 @Dao
