@@ -1,0 +1,4 @@
+# Скрипты Gradle должны сохранять свои переводы строк, иначе ./gradlew не запустится на Linux
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
