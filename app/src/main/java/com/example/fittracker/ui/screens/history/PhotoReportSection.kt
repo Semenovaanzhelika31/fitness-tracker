@@ -48,6 +48,8 @@ import com.example.fittracker.media.PhotoStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.ui.res.stringResource
+import com.example.fittracker.R
 
 /**
  * Фотоотчёт тренировки: снимок камерой или выбор фото в системном окне выбора.
@@ -78,7 +80,7 @@ fun PhotoReportSection(
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Фотоотчёт", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.photo_report_title), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     val file = PhotoStorage.newPhotoFile(context)
@@ -86,17 +88,17 @@ fun PhotoReportSection(
                     takePicture.launch(PhotoStorage.uriFor(context, file))
                 }) {
                     Icon(Icons.Filled.AddAPhoto, contentDescription = null)
-                    Text("Снять", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.photo_take), modifier = Modifier.padding(start = 8.dp))
                 }
                 OutlinedButton(onClick = {
                     pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
-                    Text("Выбрать", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.photo_pick), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             if (photos.isEmpty()) {
-                Text("Фото пока нет.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.photo_empty), style = MaterialTheme.typography.bodySmall)
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(photos, key = { it.id }) { photo ->
@@ -113,7 +115,7 @@ fun PhotoReportSection(
                                 onClick = { deleting = photo },
                                 modifier = Modifier.align(Alignment.TopEnd).size(28.dp)
                             ) {
-                                Icon(Icons.Filled.Close, contentDescription = "Удалить фото")
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.photo_delete_cd))
                             }
                         }
                     }
@@ -126,17 +128,17 @@ fun PhotoReportSection(
         AlertDialog(
             onDismissRequest = { viewing = null },
             text = { PhotoImage(path = photo.filePath, maxSize = 1280, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { viewing = null }) { Text("Закрыть") } }
+            confirmButton = { TextButton(onClick = { viewing = null }) { Text(stringResource(R.string.action_close)) } }
         )
     }
     deleting?.let { photo ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Удалить фото?") },
+            title = { Text(stringResource(R.string.photo_delete_title)) },
             confirmButton = {
-                TextButton(onClick = { onDelete(photo); deleting = null }) { Text("Удалить") }
+                TextButton(onClick = { onDelete(photo); deleting = null }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Отмена") } }
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -156,13 +158,13 @@ private fun PhotoImage(
     if (loaded != null) {
         Image(
             bitmap = loaded.asImageBitmap(),
-            contentDescription = "Фото тренировки",
+            contentDescription = stringResource(R.string.photo_cd),
             contentScale = contentScale,
             modifier = modifier
         )
     } else {
         Box(modifier = modifier.size(96.dp), contentAlignment = Alignment.Center) {
-            Text("…")
+            Text(stringResource(R.string.loading_placeholder))
         }
     }
 }

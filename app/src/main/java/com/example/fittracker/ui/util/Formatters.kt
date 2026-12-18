@@ -6,6 +6,9 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.example.fittracker.R
 
 private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
@@ -31,10 +34,15 @@ fun parseDay(date: String): Long? = try {
     null
 }
 
+@Composable
 fun formatDuration(totalSeconds: Long): String {
-    val minutes = totalSeconds / 60
+    val minutes = (totalSeconds / 60).toInt()
     val hours = minutes / 60
-    return if (hours > 0) "$hours ч ${minutes % 60} мин" else "$minutes мин"
+    return if (hours > 0) {
+        stringResource(R.string.duration_hours_minutes, hours, minutes % 60)
+    } else {
+        stringResource(R.string.duration_minutes, minutes)
+    }
 }
 
 fun formatKg(value: Double): String =

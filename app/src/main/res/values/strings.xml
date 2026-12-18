@@ -1,15 +1,194 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FitTracker</string>
+    <string name="app_name">Подход</string>
 
+    <!-- Навигация и заголовки экранов -->
     <string name="nav_exercises">Упражнения</string>
     <string name="nav_workout">Тренировка</string>
     <string name="nav_history">История</string>
     <string name="nav_profile">Профиль</string>
-
     <string name="exercises_title">Список упражнений</string>
     <string name="workout_title">Тренировка</string>
-    <string name="workout_placeholder">Здесь будет таймер с анимацией и подходы текущей тренировки</string>
     <string name="history_title">История тренировок</string>
     <string name="profile_title">Профиль и настройки</string>
+
+    <!-- Общие действия -->
+    <string name="action_cancel">Отмена</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_hide">Скрыть</string>
+    <string name="action_back">Назад</string>
+    <string name="action_ok">OK</string>
+    <string name="confirm_delete_title">Удалить?</string>
+    <string name="stepper_less">Меньше</string>
+    <string name="stepper_more">Больше</string>
+    <string name="loading_placeholder">…</string>
+
+    <!-- Поля форм -->
+    <string name="field_name">Название</string>
+    <string name="field_description">Описание</string>
+    <string name="field_category">Категория</string>
+    <string name="field_muscle_group">Группа мышц</string>
+    <string name="field_difficulty">Сложность</string>
+    <string name="field_animation_url">URL анимации техники</string>
+    <string name="field_video_url">URL видео</string>
+    <string name="field_date">Дата (дд.мм.гггг)</string>
+    <string name="field_start">Начало (чч:мм)</string>
+    <string name="field_end">Окончание (чч:мм)</string>
+    <string name="field_notes">Заметки</string>
+    <string name="field_order">Номер в тренировке</string>
+    <string name="field_set_number">Номер подхода</string>
+    <string name="field_reps">Повторения</string>
+    <string name="field_weight">Вес, кг</string>
+    <string name="field_duration">Длительность, с (кардио)</string>
+    <string name="field_distance">Расстояние, м (кардио)</string>
+    <string name="field_user_name">Имя</string>
+    <string name="field_goal">Цель</string>
+
+    <!-- Упражнения -->
+    <string name="exercises_add_cd">Добавить упражнение</string>
+    <string name="exercises_load_network">Загрузить каталог из сети</string>
+    <string name="exercises_loading">Загружаем упражнения…</string>
+    <string name="exercises_empty">Упражнений пока нет. Загрузите каталог из сети или нажмите «+», чтобы добавить своё.</string>
+    <string name="exercises_delete_confirm">Удалить упражнение «%1$s»? Оно пропадёт и из тренировок.</string>
+    <string name="exercise_difficulty_label">сложность %1$d/5</string>
+    <string name="exercise_form_new">Новое упражнение</string>
+    <string name="exercise_form_edit">Изменить упражнение</string>
+
+    <!-- Загрузка из сети -->
+    <string name="net_no_new">Новых упражнений нет: каталог уже загружен</string>
+    <string name="net_added">Добавлено упражнений: %1$d</string>
+    <string name="net_empty">Сервер вернул пустой каталог</string>
+    <string name="net_server_error">Ошибка сервера (код %1$d). Попробуйте позже</string>
+    <string name="net_no_connection">Нет соединения с интернетом</string>
+    <string name="net_failed">Не удалось загрузить упражнения</string>
+
+    <!-- История -->
+    <string name="history_add_cd">Добавить тренировку</string>
+    <string name="history_no_user">Выберите или создайте пользователя на вкладке «Профиль», чтобы вести историю тренировок.</string>
+    <string name="history_empty">Тренировок пока нет. Нажмите «+», чтобы добавить первую.</string>
+    <string name="history_delete_confirm">Удалить тренировку от %1$s вместе с упражнениями и подходами?</string>
+    <string name="history_error_start">Неверная дата или время начала (дд.мм.гггг, чч:мм)</string>
+    <string name="history_error_end">Неверное время окончания (чч:мм)</string>
+    <string name="history_error_order">Окончание раньше начала</string>
+    <string name="history_form_new">Новая тренировка</string>
+    <string name="history_form_edit">Изменить тренировку</string>
+    <string name="duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="duration_minutes">%1$d мин</string>
+
+    <!-- Детали тренировки -->
+    <string name="detail_not_found">Тренировка не найдена.</string>
+    <string name="detail_add_set">+ Добавить подход</string>
+    <string name="detail_pick_exercise">Выберите упражнение</string>
+    <string name="detail_catalog_empty">В каталоге пока нет упражнений. Добавьте их на вкладке «Упражнения».</string>
+    <string name="detail_order_title">Порядковый номер</string>
+    <string name="detail_remove_confirm">Убрать «%1$s» из тренировки вместе с подходами?</string>
+    <string name="set_delete_confirm">Удалить подход %1$d?</string>
+    <string name="set_part_number">Подход %1$d</string>
+    <string name="set_part_reps">%1$d повт.</string>
+    <string name="set_part_weight">%1$s кг</string>
+    <string name="set_part_duration">%1$s с</string>
+    <string name="set_part_distance">%1$s м</string>
+    <string name="set_form_new">Новый подход</string>
+    <string name="set_form_edit">Изменить подход</string>
+    <string name="set_delete_cd">Удалить подход</string>
+
+    <!-- Тренировка -->
+    <string name="workout_intro">Начните тренировку, выберите упражнение, запустите отсчёт и записывайте подходы.</string>
+    <string name="workout_start">Начать тренировку</string>
+    <string name="workout_elapsed">Идёт тренировка: %1$02d:%2$02d</string>
+    <string name="workout_no_exercises">В каталоге нет упражнений. Загрузите их на вкладке «Упражнения».</string>
+    <string name="workout_pick_exercise">Упражнение (листайте вбок)</string>
+    <string name="workout_input_error">Введите повторения (больше 0) и вес</string>
+    <string name="workout_record_set">Записать подход</string>
+    <string name="workout_sets_done">Выполнено подходов: %1$d</string>
+    <string name="workout_finish">Завершить тренировку</string>
+    <string name="workout_set_summary">Подход %1$d: %2$d повт.</string>
+    <string name="workout_set_summary_weight">Подход %1$d: %2$d повт. × %3$s кг</string>
+    <string name="workout_need_user">Сначала создайте пользователя и выберите его во вкладке «Профиль».</string>
+    <string name="workout_saved">Тренировка сохранена в истории.</string>
+
+    <!-- Таймер -->
+    <string name="timer_go">Старт!</string>
+    <string name="timer_next_set">Ещё подход</string>
+    <string name="timer_start">Начать отсчёт</string>
+    <string name="timer_reset">Сброс</string>
+
+    <!-- Фотоотчёт -->
+    <string name="photo_report_title">Фотоотчёт</string>
+    <string name="photo_take">Снять</string>
+    <string name="photo_pick">Выбрать</string>
+    <string name="photo_empty">Фото пока нет.</string>
+    <string name="photo_delete_cd">Удалить фото</string>
+    <string name="photo_delete_title">Удалить фото?</string>
+    <string name="photo_cd">Фото тренировки</string>
+
+    <!-- Профиль -->
+    <string name="profile_users">Пользователи</string>
+    <string name="profile_users_empty">Пользователей пока нет. Добавьте первого.</string>
+    <string name="profile_goal">Цель: %1$s</string>
+    <string name="profile_current_suffix">" · текущий"</string>
+    <string name="profile_add_user">Добавить пользователя</string>
+    <string name="profile_settings">Настройки</string>
+    <string name="profile_theme">Тема оформления</string>
+    <string name="profile_countdown">Отсчёт перед подходом</string>
+    <string name="unit_seconds_short">%1$d с</string>
+    <string name="profile_reminders">Напоминания о тренировке</string>
+    <string name="profile_hour">Час</string>
+    <string name="profile_minutes">Минуты</string>
+    <string name="profile_test_notification">Показать тестовое уведомление</string>
+    <string name="profile_delete_confirm">Удалить пользователя «%1$s» вместе со всеми его тренировками?</string>
+    <string name="profile_form_new">Новый пользователь</string>
+    <string name="profile_form_edit">Изменить пользователя</string>
+
+    <!-- Перечисления -->
+    <string name="goal_weight_loss">Похудение</string>
+    <string name="goal_muscle_gain">Набор массы</string>
+    <string name="goal_maintenance">Поддержка</string>
+    <string name="category_strength">Силовое</string>
+    <string name="category_cardio">Кардио</string>
+    <string name="category_stretching">Растяжка</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+
+    <!-- Уведомления -->
+    <string name="notif_channel_name">Напоминания о тренировке</string>
+    <string name="notif_channel_description">Ежедневное напоминание о запланированной тренировке</string>
+    <string name="notif_title">Пора на тренировку</string>
+    <string name="notif_text">Откройте приложение и запишите сегодняшние подходы.</string>
+
+    <!-- Названия мышц и категорий каталога (порядок соответствует ключам в ExerciseNames) -->
+    <string-array name="muscle_names">
+        <item>Пресс</item>
+        <item>Бицепс</item>
+        <item>Бицепс</item>
+        <item>Брахиалис</item>
+        <item>Икры</item>
+        <item>Грудь</item>
+        <item>Ягодицы</item>
+        <item>Бицепс бедра</item>
+        <item>Широчайшие</item>
+        <item>Косые мышцы живота</item>
+        <item>Квадрицепс</item>
+        <item>Зубчатая мышца</item>
+        <item>Плечи</item>
+        <item>Камбаловидная мышца</item>
+        <item>Трапеции</item>
+        <item>Трицепс</item>
+        <item>Трицепс</item>
+    </string-array>
+    <string-array name="api_category_names">
+        <item>Пресс</item>
+        <item>Руки</item>
+        <item>Спина</item>
+        <item>Икры</item>
+        <item>Кардио</item>
+        <item>Грудь</item>
+        <item>Ноги</item>
+        <item>Плечи</item>
+    </string-array>
 </resources>

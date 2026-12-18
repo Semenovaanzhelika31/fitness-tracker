@@ -24,10 +24,10 @@ object ReminderNotifier {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Напоминания о тренировке",
+            context.getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Ежедневное напоминание о запланированной тренировке"
+            description = context.getString(R.string.notif_channel_description)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -47,8 +47,8 @@ object ReminderNotifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Пора на тренировку")
-            .setContentText("Откройте FitTracker и запишите сегодняшние подходы.")
+            .setContentTitle(context.getString(R.string.notif_title))
+            .setContentText(context.getString(R.string.notif_text))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(openApp)
             .setAutoCancel(true)

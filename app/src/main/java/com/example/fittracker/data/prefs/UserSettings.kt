@@ -6,11 +6,13 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import androidx.annotation.StringRes
+import com.example.fittracker.R
 
-enum class ThemeMode(val title: String) {
-    SYSTEM("Системная"),
-    LIGHT("Светлая"),
-    DARK("Тёмная")
+enum class ThemeMode(@StringRes val titleRes: Int) {
+    SYSTEM(R.string.theme_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark)
 }
 
 /** Настройки пользователя, хранящиеся в SharedPreferences. */

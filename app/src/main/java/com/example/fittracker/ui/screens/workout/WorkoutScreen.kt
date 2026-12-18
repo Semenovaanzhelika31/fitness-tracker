@@ -69,7 +69,7 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(text, Modifier.weight(1f))
-                        OutlinedButton(onClick = viewModel::clearMessage) { Text("OK") }
+                        OutlinedButton(onClick = viewModel::clearMessage) { Text(stringResource(R.string.action_ok)) }
                     }
                 }
             }
@@ -78,13 +78,13 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
         if (workout == null) {
             item {
                 Text(
-                    "Начните тренировку, выберите упражнение, запустите отсчёт и записывайте подходы.",
+                    stringResource(R.string.workout_intro),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             item {
                 Button(onClick = viewModel::start, modifier = Modifier.fillMaxWidth()) {
-                    Text("Начать тренировку")
+                    Text(stringResource(R.string.workout_start))
                 }
             }
         } else {
@@ -96,15 +96,15 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
                     }
                 }
                 Text(
-                    "Идёт тренировка: %02d:%02d".format(elapsed / 60, elapsed % 60),
+                    stringResource(R.string.workout_elapsed, elapsed / 60, elapsed % 60),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
             if (exercises.isEmpty()) {
-                item { Text("В каталоге нет упражнений. Загрузите их на вкладке «Упражнения».") }
+                item { Text(stringResource(R.string.workout_no_exercises)) }
             } else {
                 item {
-                    Text("Упражнение (листайте вбок)", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.workout_pick_exercise), style = MaterialTheme.typography.labelLarge)
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(top = 4.dp)
@@ -126,16 +126,16 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NumberField("Повторения", reps, { reps = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
+                        NumberField(stringResource(R.string.field_reps), reps, { reps = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
                         NumberField(
-                            "Вес, кг", weight,
+                            stringResource(R.string.field_weight), weight,
                             { weight = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(6) },
                             Modifier.weight(1f), decimal = true
                         )
                     }
                     if (showError) {
                         Text(
-                            "Введите повторения (больше 0) и вес",
+                            stringResource(R.string.workout_input_error),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -155,12 +155,12 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
                                 showError = true
                             }
                         }
-                    ) { Text("Записать подход") }
+                    ) { Text(stringResource(R.string.workout_record_set)) }
                 }
             }
 
             if (sets.isNotEmpty()) {
-                item { Text("Выполнено подходов: ${sets.size}", style = MaterialTheme.typography.titleMedium) }
+                item { Text(stringResource(R.string.workout_sets_done, sets.size), style = MaterialTheme.typography.titleMedium) }
                 items(items, key = { it.workoutExercise.id }) { item ->
                     val itemSets = sets.filter { it.workoutExerciseId == item.workoutExercise.id }
                     if (itemSets.isNotEmpty()) {
@@ -171,7 +171,7 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(describe(set), Modifier.weight(1f))
                                         IconButton(onClick = { viewModel.deleteSet(set) }) {
-                                            Icon(Icons.Filled.Delete, contentDescription = "Удалить подход")
+                                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.set_delete_cd))
                                         }
                                     }
                                 }
@@ -183,12 +183,17 @@ fun WorkoutScreen(viewModel: WorkoutViewModel = viewModel()) {
 
             item {
                 OutlinedButton(onClick = viewModel::finish, modifier = Modifier.fillMaxWidth()) {
-                    Text("Завершить тренировку")
+                    Text(stringResource(R.string.workout_finish))
                 }
             }
         }
     }
 }
 
+@Composable
 private fun describe(set: WorkoutSet): String =
-    "Подход ${set.setNumber}: ${set.reps} повт." + if (set.weightKg > 0) " × ${formatKg(set.weightKg)} кг" else ""
+    if (set.weightKg > 0) {
+        stringResource(R.string.workout_set_summary_weight, set.setNumber, set.reps, formatKg(set.weightKg))
+    } else {
+        stringResource(R.string.workout_set_summary, set.setNumber, set.reps)
+    }

@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.fittracker.R
 
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
@@ -58,18 +60,18 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
 fun ConfirmDeleteDialog(message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Удалить?") },
+        title = { Text(stringResource(R.string.confirm_delete_title)) },
         text = { Text(message) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Удалить") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
 
 @Composable
 fun EditDeleteButtons(onEdit: () -> Unit, onDelete: () -> Unit) {
     Row {
-        IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = "Изменить") }
-        IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Удалить") }
+        IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_edit)) }
+        IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete)) }
     }
 }
 
@@ -98,7 +100,7 @@ fun NumberField(
 fun <T> OptionChips(
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     onSelect: (T) -> Unit
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,7 +122,7 @@ fun Stepper(
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     step: Int = 1,
-    valueText: (Int) -> String = { it.toString() }
+    valueText: @Composable (Int) -> String = { it.toString() }
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -128,11 +130,11 @@ fun Stepper(
     ) {
         Text(label, modifier = Modifier.weight(1f))
         IconButton(onClick = { onChange((value - step).coerceIn(range.first, range.last)) }) {
-            Icon(Icons.Filled.Remove, contentDescription = "Меньше")
+            Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.stepper_less))
         }
         Text(valueText(value), style = MaterialTheme.typography.titleMedium)
         IconButton(onClick = { onChange((value + step).coerceIn(range.first, range.last)) }) {
-            Icon(Icons.Filled.Add, contentDescription = "Больше")
+            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.stepper_more))
         }
     }
 }

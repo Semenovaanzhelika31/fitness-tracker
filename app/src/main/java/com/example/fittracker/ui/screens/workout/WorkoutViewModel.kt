@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
+import com.example.fittracker.R
 
 /** Экран тренировки: начало, запись подходов в БД и завершение. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,7 +57,7 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Список пользователей читаем напрямую из БД: StateFlow без подписчика был бы пустым.
             if (repository.users.first().none { it.id == userId }) {
-                _message.value = "Сначала создайте пользователя и выберите его во вкладке «Профиль»."
+                _message.value = getApplication<Application>().getString(R.string.workout_need_user)
                 return@launch
             }
             val now = System.currentTimeMillis()
@@ -98,7 +99,7 @@ class WorkoutViewModel(app: Application) : AndroidViewModel(app) {
             val now = System.currentTimeMillis()
             repository.save(workout.copy(endTime = now, durationSeconds = (now - workout.startTime) / 1000))
             _active.value = null
-            _message.value = "Тренировка сохранена в истории."
+            _message.value = getApplication<Application>().getString(R.string.workout_saved)
         }
     }
 }

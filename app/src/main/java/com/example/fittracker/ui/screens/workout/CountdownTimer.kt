@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
+import androidx.compose.ui.res.stringResource
+import com.example.fittracker.R
 
 private enum class TimerPhase { IDLE, RUNNING, DONE }
 
@@ -110,7 +112,7 @@ fun CountdownTimer(
             }
             when (phase) {
                 TimerPhase.DONE -> Text(
-                    "Старт!",
+                    stringResource(R.string.timer_go),
                     style = MaterialTheme.typography.headlineMedium,
                     color = startColor,
                     modifier = Modifier.scale(pulse)
@@ -138,11 +140,11 @@ fun CountdownTimer(
                         phase = TimerPhase.RUNNING
                     }
                 }
-            ) { Text(if (phase == TimerPhase.DONE) "Ещё подход" else "Начать отсчёт") }
+            ) { Text(if (phase == TimerPhase.DONE) stringResource(R.string.timer_next_set) else stringResource(R.string.timer_start)) }
             OutlinedButton(
                 enabled = phase != TimerPhase.IDLE,
                 onClick = { phase = TimerPhase.IDLE }
-            ) { Text("Сброс") }
+            ) { Text(stringResource(R.string.timer_reset)) }
         }
     }
 }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Гантель под углом: символ тренировки. Размер 108dp, значимая часть внутри центральных 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <!-- Гриф -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M36,51.5h36v5h-36z" />
+        <!-- Внутренние блины -->
+        <path
+            android:fillColor="#FFB300"
+            android:strokeColor="#FFB300"
+            android:strokeWidth="2"
+            android:strokeLineJoin="round"
+            android:pathData="M31,40h6v28h-6z" />
+        <path
+            android:fillColor="#FFB300"
+            android:strokeColor="#FFB300"
+            android:strokeWidth="2"
+            android:strokeLineJoin="round"
+            android:pathData="M71,40h6v28h-6z" />
+        <!-- Внешние блины -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineJoin="round"
+            android:pathData="M24,45h5v18h-5z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2"
+            android:strokeLineJoin="round"
+            android:pathData="M79,45h5v18h-5z" />
+    </group>
+</vector>

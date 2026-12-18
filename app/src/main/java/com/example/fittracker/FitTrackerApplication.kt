@@ -7,11 +7,12 @@ import com.example.fittracker.data.prefs.UserSettings
 import com.example.fittracker.data.remote.ApiClient
 import com.example.fittracker.notifications.ReminderNotifier
 import com.example.fittracker.notifications.ReminderScheduler
+import com.example.fittracker.data.remote.ExerciseNames
 
 /** Простой контейнер зависимостей приложения. */
 class FitTrackerApplication : Application() {
     val database: AppDatabase by lazy { AppDatabase.getInstance(this) }
-    val repository: FitRepository by lazy { FitRepository(database, ApiClient.exerciseApi) }
+    val repository: FitRepository by lazy { FitRepository(database, ApiClient.exerciseApi, ExerciseNames(resources)) }
     val settings: UserSettings by lazy { UserSettings(this) }
 
     override fun onCreate() {

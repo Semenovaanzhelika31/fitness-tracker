@@ -43,6 +43,8 @@ import com.example.fittracker.ui.util.formatDuration
 import com.example.fittracker.ui.util.formatKg
 import com.example.fittracker.ui.util.toDateString
 import com.example.fittracker.ui.util.toTimeString
+import androidx.compose.ui.res.stringResource
+import com.example.fittracker.R
 
 private data class SetFormTarget(val workoutExerciseId: Long, val set: WorkoutSet?)
 
@@ -69,14 +71,14 @@ fun WorkoutDetailScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
-            Text("Тренировка", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.workout_title), style = MaterialTheme.typography.headlineSmall)
         }
 
         val current = workout
         if (current == null) {
-            EmptyState("Тренировка не найдена.")
+            EmptyState(stringResource(R.string.detail_not_found))
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -106,7 +108,7 @@ fun WorkoutDetailScreen(
                 item {
                     Button(onClick = { showPicker = true }) {
                         Icon(Icons.Filled.Add, contentDescription = null)
-                        Text("Добавить упражнение", modifier = Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.exercises_add_cd), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
                 items(items, key = { it.workoutExercise.id }) { item ->
@@ -139,7 +141,7 @@ fun WorkoutDetailScreen(
                             }
                             TextButton(
                                 onClick = { setForm = SetFormTarget(item.workoutExercise.id, null) }
-                            ) { Text("+ Добавить подход") }
+                            ) { Text(stringResource(R.string.detail_add_set)) }
                         }
                     }
                 }
@@ -151,10 +153,10 @@ fun WorkoutDetailScreen(
     if (showPicker) {
         AlertDialog(
             onDismissRequest = { showPicker = false },
-            title = { Text("Выберите упражнение") },
+            title = { Text(stringResource(R.string.detail_pick_exercise)) },
             text = {
                 if (exercises.isEmpty()) {
-                    Text("В каталоге пока нет упражнений. Добавьте их на вкладке «Упражнения».")
+                    Text(stringResource(R.string.detail_catalog_empty))
                 } else {
                     LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
                         items(exercises, key = { it.id }) { exercise ->
@@ -167,7 +169,7 @@ fun WorkoutDetailScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { showPicker = false }) { Text("Отмена") } }
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
@@ -176,8 +178,8 @@ fun WorkoutDetailScreen(
         var text by remember(target) { mutableStateOf(target.workoutExercise.orderIndex.toString()) }
         AlertDialog(
             onDismissRequest = { orderTarget = null },
-            title = { Text("Порядковый номер") },
-            text = { NumberField("Номер в тренировке", text, { text = it }) },
+            title = { Text(stringResource(R.string.detail_order_title)) },
+            text = { NumberField(stringResource(R.string.field_order), text, { text = it }) },
             confirmButton = {
                 TextButton(
                     enabled = text.toIntOrNull() != null,
@@ -185,15 +187,15 @@ fun WorkoutDetailScreen(
                         viewModel.updateOrder(target.workoutExercise, text.toInt())
                         orderTarget = null
                     }
-                ) { Text("Сохранить") }
+                ) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { orderTarget = null }) { Text("Отмена") } }
+            dismissButton = { TextButton(onClick = { orderTarget = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
     deleteItem?.let { target ->
         ConfirmDeleteDialog(
-            message = "Убрать «${target.exercise.name}» из тренировки вместе с подходами?",
+            message = stringResource(R.string.detail_remove_confirm, target.exercise.name),
             onConfirm = { viewModel.deleteExercise(target.workoutExercise); deleteItem = null },
             onDismiss = { deleteItem = null }
         )
@@ -224,19 +226,20 @@ fun WorkoutDetailScreen(
 
     deleteSet?.let { set ->
         ConfirmDeleteDialog(
-            message = "Удалить подход ${set.setNumber}?",
+            message = stringResource(R.string.set_delete_confirm, set.setNumber),
             onConfirm = { viewModel.deleteSet(set); deleteSet = null },
             onDismiss = { deleteSet = null }
         )
     }
 }
 
+@Composable
 private fun describeSet(set: WorkoutSet): String = buildList {
-    add("Подход ${set.setNumber}")
-    if (set.reps > 0) add("${set.reps} повт.")
-    if (set.weightKg > 0) add("${formatKg(set.weightKg)} кг")
-    if (set.durationSeconds > 0) add("${set.durationSeconds} с")
-    if (set.distanceMeters > 0) add("${set.distanceMeters} м")
+    add(stringResource(R.string.set_part_number, set.setNumber))
+    if (set.reps > 0) add(stringResource(R.string.set_part_reps, set.reps))
+    if (set.weightKg > 0) add(stringResource(R.string.set_part_weight, formatKg(set.weightKg)))
+    if (set.durationSeconds > 0) add(stringResource(R.string.set_part_duration, set.durationSeconds))
+    if (set.distanceMeters > 0) add(stringResource(R.string.set_part_distance, set.distanceMeters))
 }.joinToString(" · ")
 
 @Composable
@@ -254,17 +257,17 @@ private fun SetFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Новый подход" else "Изменить подход") },
+        title = { Text(if (initial == null) stringResource(R.string.set_form_new) else stringResource(R.string.set_form_edit)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                NumberField("Номер подхода", number, { number = it })
-                NumberField("Повторения", reps, { reps = it })
-                NumberField("Вес, кг", weight, { weight = it }, decimal = true)
-                NumberField("Длительность, с (кардио)", duration, { duration = it })
-                NumberField("Расстояние, м (кардио)", distance, { distance = it })
+                NumberField(stringResource(R.string.field_set_number), number, { number = it })
+                NumberField(stringResource(R.string.field_reps), reps, { reps = it })
+                NumberField(stringResource(R.string.field_weight), weight, { weight = it }, decimal = true)
+                NumberField(stringResource(R.string.field_duration), duration, { duration = it })
+                NumberField(stringResource(R.string.field_distance), distance, { distance = it })
             }
         },
         confirmButton = {
@@ -279,8 +282,8 @@ private fun SetFormDialog(
                         distance.toIntOrNull() ?: 0
                     )
                 }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

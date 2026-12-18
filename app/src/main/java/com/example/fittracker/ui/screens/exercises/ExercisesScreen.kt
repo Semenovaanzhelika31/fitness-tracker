@@ -74,7 +74,7 @@ fun ExercisesScreen(viewModel: ExercisesViewModel = viewModel()) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = { editing = null; showForm = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Добавить упражнение")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.exercises_add_cd))
             }
         }
     ) { padding ->
@@ -93,14 +93,14 @@ fun ExercisesScreen(viewModel: ExercisesViewModel = viewModel()) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Filled.CloudDownload, contentDescription = null)
-                    Text("Загрузить каталог из сети", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.exercises_load_network), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             if (isLoading) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        Text("Загружаем упражнения…", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.exercises_loading), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -116,7 +116,7 @@ fun ExercisesScreen(viewModel: ExercisesViewModel = viewModel()) {
             if (exercises.isEmpty() && !isLoading) {
                 item {
                     Text(
-                        "Упражнений пока нет. Загрузите каталог из сети или нажмите «+», чтобы добавить своё.",
+                        stringResource(R.string.exercises_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(vertical = 16.dp)
                     )
@@ -144,7 +144,7 @@ fun ExercisesScreen(viewModel: ExercisesViewModel = viewModel()) {
     }
     deleting?.let { exercise ->
         ConfirmDeleteDialog(
-            message = "Удалить упражнение «${exercise.name}»? Оно пропадёт и из тренировок.",
+            message = stringResource(R.string.exercises_delete_confirm, exercise.name),
             onConfirm = { viewModel.delete(exercise); deleting = null },
             onDismiss = { deleting = null }
         )
@@ -164,8 +164,8 @@ private fun ErrorBanner(message: String, onRetry: () -> Unit, onDismiss: () -> U
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onRetry) { Text("Повторить") }
-                TextButton(onClick = onDismiss) { Text("Скрыть") }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_hide)) }
             }
         }
     }
@@ -181,9 +181,9 @@ private fun ExerciseCard(exercise: Exercise, onEdit: () -> Unit, onDelete: () ->
             Column(modifier = Modifier.weight(1f)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium)
                 val details = listOf(
-                    exercise.category.title,
+                    stringResource(exercise.category.titleRes),
                     exercise.muscleGroup,
-                    "сложность ${exercise.difficulty}/5"
+                    stringResource(R.string.exercise_difficulty_label, exercise.difficulty)
                 ).filter { it.isNotBlank() }.joinToString(" · ")
                 Text(details, style = MaterialTheme.typography.bodySmall)
                 if (exercise.description.isNotBlank()) {
@@ -215,7 +215,7 @@ private fun ExerciseFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Новое упражнение" else "Изменить упражнение") },
+        title = { Text(if (initial == null) stringResource(R.string.exercise_form_new) else stringResource(R.string.exercise_form_edit)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -223,26 +223,26 @@ private fun ExerciseFormDialog(
             ) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it },
-                    label = { Text("Название") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_name)) }, singleLine = true,
                     isError = name.isBlank(), modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = description, onValueChange = { description = it },
-                    label = { Text("Описание") }, modifier = Modifier.fillMaxWidth()
+                    label = { Text(stringResource(R.string.field_description)) }, modifier = Modifier.fillMaxWidth()
                 )
-                Text("Категория", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.field_category), style = MaterialTheme.typography.labelLarge)
                 OptionChips(
                     options = ExerciseCategory.entries.toList(),
                     selected = category,
-                    label = { it.title },
+                    label = { stringResource(it.titleRes) },
                     onSelect = { category = it }
                 )
                 OutlinedTextField(
                     value = muscleGroup, onValueChange = { muscleGroup = it },
-                    label = { Text("Группа мышц") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_muscle_group)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Сложность", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.field_difficulty), style = MaterialTheme.typography.labelLarge)
                 OptionChips(
                     options = listOf(1, 2, 3, 4, 5),
                     selected = difficulty,
@@ -251,12 +251,12 @@ private fun ExerciseFormDialog(
                 )
                 OutlinedTextField(
                     value = animationUrl, onValueChange = { animationUrl = it },
-                    label = { Text("URL анимации техники") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_animation_url)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = videoUrl, onValueChange = { videoUrl = it },
-                    label = { Text("URL видео") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_video_url)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -278,8 +278,8 @@ private fun ExerciseFormDialog(
                         )
                     )
                 }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

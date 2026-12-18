@@ -70,9 +70,9 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
         item { ScreenTitle(stringResource(R.string.profile_title)) }
 
         // ---- Пользователи (CRUD) ----
-        item { Text("Пользователи", style = MaterialTheme.typography.titleMedium) }
+        item { Text(stringResource(R.string.profile_users), style = MaterialTheme.typography.titleMedium) }
         if (users.isEmpty()) {
-            item { Text("Пользователей пока нет. Добавьте первого.", style = MaterialTheme.typography.bodyMedium) }
+            item { Text(stringResource(R.string.profile_users_empty), style = MaterialTheme.typography.bodyMedium) }
         }
         items(users, key = { it.id }) { user ->
             val isCurrent = user.id == settings.currentUserId
@@ -93,7 +93,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(user.name, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Цель: ${user.goal.title}" + if (isCurrent) " · текущий" else "",
+                            stringResource(R.string.profile_goal, stringResource(user.goal.titleRes)) +
+                                if (isCurrent) stringResource(R.string.profile_current_suffix) else "",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -107,35 +108,35 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
         item {
             Button(onClick = { editing = null; showForm = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null)
-                Text("Добавить пользователя", modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.profile_add_user), modifier = Modifier.padding(start = 8.dp))
             }
         }
 
         // ---- Настройки (SharedPreferences) ----
-        item { Text("Настройки", style = MaterialTheme.typography.titleMedium) }
+        item { Text(stringResource(R.string.profile_settings), style = MaterialTheme.typography.titleMedium) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Тема оформления", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.profile_theme), style = MaterialTheme.typography.labelLarge)
                 OptionChips(
                     options = ThemeMode.entries.toList(),
                     selected = settings.themeMode,
-                    label = { it.title },
+                    label = { stringResource(it.titleRes) },
                     onSelect = viewModel::setThemeMode
                 )
             }
         }
         item {
             Stepper(
-                label = "Отсчёт перед подходом",
+                label = stringResource(R.string.profile_countdown),
                 value = settings.countdownSeconds,
                 range = 0..30,
                 onChange = viewModel::setCountdownSeconds,
-                valueText = { "$it с" }
+                valueText = { stringResource(R.string.unit_seconds_short, it) }
             )
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Напоминания о тренировке", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.profile_reminders), modifier = Modifier.weight(1f))
                 Switch(
                     checked = settings.remindersEnabled,
                     onCheckedChange = { enabled ->
@@ -151,7 +152,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
         if (settings.remindersEnabled) {
             item {
                 Stepper(
-                    label = "Час",
+                    label = stringResource(R.string.profile_hour),
                     value = settings.reminderHour,
                     range = 0..23,
                     onChange = { viewModel.setReminderTime(it, settings.reminderMinute) },
@@ -160,7 +161,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
             }
             item {
                 Stepper(
-                    label = "Минуты",
+                    label = stringResource(R.string.profile_minutes),
                     value = settings.reminderMinute,
                     range = 0..55,
                     step = 5,
@@ -170,7 +171,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
             }
             item {
                 OutlinedButton(onClick = { ReminderNotifier.show(context) }) {
-                    Text("Показать тестовое уведомление")
+                    Text(stringResource(R.string.profile_test_notification))
                 }
             }
         }
@@ -185,7 +186,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
     }
     deleting?.let { user ->
         ConfirmDeleteDialog(
-            message = "Удалить пользователя «${user.name}» вместе со всеми его тренировками?",
+            message = stringResource(R.string.profile_delete_confirm, user.name),
             onConfirm = { viewModel.deleteUser(user); deleting = null },
             onDismiss = { deleting = null }
         )
@@ -203,19 +204,19 @@ private fun UserFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Новый пользователь" else "Изменить пользователя") },
+        title = { Text(if (initial == null) stringResource(R.string.profile_form_new) else stringResource(R.string.profile_form_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it },
-                    label = { Text("Имя") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_user_name)) }, singleLine = true,
                     isError = name.isBlank(), modifier = Modifier.fillMaxWidth()
                 )
-                Text("Цель", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.field_goal), style = MaterialTheme.typography.labelLarge)
                 OptionChips(
                     options = Goal.entries.toList(),
                     selected = goal,
-                    label = { it.title },
+                    label = { stringResource(it.titleRes) },
                     onSelect = { goal = it }
                 )
             }
@@ -224,8 +225,8 @@ private fun UserFormDialog(
             TextButton(
                 enabled = name.isNotBlank(),
                 onClick = { onSave(User(id = initial?.id ?: 0, name = name.trim(), goal = goal)) }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

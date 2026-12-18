@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
+import com.example.fittracker.R
 
 /** Состояние загрузки каталога из сети. */
 sealed interface NetworkState {
@@ -25,6 +26,7 @@ sealed interface NetworkState {
 }
 
 class ExercisesViewModel(app: Application) : AndroidViewModel(app) {
+    private val appContext: Application = app
     private val repository = (app as FitTrackerApplication).repository
 
     val exercises: StateFlow<List<Exercise>> = repository.exercises
@@ -49,19 +51,19 @@ class ExercisesViewModel(app: Application) : AndroidViewModel(app) {
             _network.value = try {
                 val result = repository.refreshExercisesFromNetwork()
                 NetworkState.Success(
-                    if (result.added == 0) "Новых упражнений нет: каталог уже загружен"
-                    else "Добавлено упражнений: ${result.added}"
+                    if (result.added == 0) appContext.getString(R.string.net_no_new)
+                    else appContext.getString(R.string.net_added, result.added)
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: EmptyCatalogException) {
-                NetworkState.Error("Сервер вернул пустой каталог")
+                NetworkState.Error(appContext.getString(R.string.net_empty))
             } catch (e: HttpException) {
-                NetworkState.Error("Ошибка сервера (код ${e.code()}). Попробуйте позже")
+                NetworkState.Error(appContext.getString(R.string.net_server_error, e.code()))
             } catch (e: IOException) {
-                NetworkState.Error("Нет соединения с интернетом")
+                NetworkState.Error(appContext.getString(R.string.net_no_connection))
             } catch (e: Exception) {
-                NetworkState.Error("Не удалось загрузить упражнения")
+                NetworkState.Error(appContext.getString(R.string.net_failed))
             }
         }
     }

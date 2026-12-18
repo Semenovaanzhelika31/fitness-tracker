@@ -63,18 +63,18 @@ fun HistoryScreen(
         floatingActionButton = {
             if (hasUser) {
                 FloatingActionButton(onClick = { editing = null; showForm = true }) {
-                    Icon(Icons.Filled.Add, contentDescription = "Добавить тренировку")
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.history_add_cd))
                 }
             }
         }
     ) { padding ->
         when {
             !hasUser -> EmptyState(
-                text = "Выберите или создайте пользователя на вкладке «Профиль», чтобы вести историю тренировок.",
+                text = stringResource(R.string.history_no_user),
                 modifier = Modifier.padding(padding)
             )
             workouts.isEmpty() -> EmptyState(
-                text = "Тренировок пока нет. Нажмите «+», чтобы добавить первую.",
+                text = stringResource(R.string.history_empty),
                 modifier = Modifier.padding(padding)
             )
             else -> LazyColumn(
@@ -120,7 +120,7 @@ fun HistoryScreen(
     }
     deleting?.let { workout ->
         ConfirmDeleteDialog(
-            message = "Удалить тренировку от ${workout.startTime.toDateString()} вместе с упражнениями и подходами?",
+            message = stringResource(R.string.history_delete_confirm, workout.startTime.toDateString()),
             onConfirm = { viewModel.delete(workout); deleting = null },
             onDismiss = { deleting = null }
         )
@@ -175,15 +175,15 @@ private fun WorkoutFormDialog(
     val end = parseDateTime(date, endTime)
     val day = parseDay(date)
     val error = when {
-        day == null || start == null -> "Неверная дата или время начала (дд.мм.гггг, чч:мм)"
-        end == null -> "Неверное время окончания (чч:мм)"
-        end < start -> "Окончание раньше начала"
+        day == null || start == null -> stringResource(R.string.history_error_start)
+        end == null -> stringResource(R.string.history_error_end)
+        end < start -> stringResource(R.string.history_error_order)
         else -> null
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Новая тренировка" else "Изменить тренировку") },
+        title = { Text(if (initial == null) stringResource(R.string.history_form_new) else stringResource(R.string.history_form_edit)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -191,22 +191,22 @@ private fun WorkoutFormDialog(
             ) {
                 OutlinedTextField(
                     value = date, onValueChange = { date = it },
-                    label = { Text("Дата (дд.мм.гггг)") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_date)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = startTime, onValueChange = { startTime = it },
-                    label = { Text("Начало (чч:мм)") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_start)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = endTime, onValueChange = { endTime = it },
-                    label = { Text("Окончание (чч:мм)") }, singleLine = true,
+                    label = { Text(stringResource(R.string.field_end)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = notes, onValueChange = { notes = it },
-                    label = { Text("Заметки") }, modifier = Modifier.fillMaxWidth()
+                    label = { Text(stringResource(R.string.field_notes)) }, modifier = Modifier.fillMaxWidth()
                 )
                 if (error != null) {
                     Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -221,8 +221,8 @@ private fun WorkoutFormDialog(
                         onSave(WorkoutFields(day, start, end, notes.trim()))
                     }
                 }
-            ) { Text("Сохранить") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

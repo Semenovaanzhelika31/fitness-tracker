@@ -13,6 +13,7 @@ import com.example.fittracker.data.remote.toExercise
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import java.io.File
+import com.example.fittracker.data.remote.ExerciseNames
 
 /** Результат загрузки каталога из сети. */
 data class ImportResult(val total: Int, val added: Int)
@@ -21,7 +22,11 @@ data class ImportResult(val total: Int, val added: Int)
 class EmptyCatalogException : Exception("Empty exercise catalog")
 
 /** Единая точка доступа к данным: ViewModel не знает про DAO и Retrofit напрямую. */
-class FitRepository(db: AppDatabase, private val exerciseApi: ExerciseApi) {
+class FitRepository(
+    db: AppDatabase,
+    private val exerciseApi: ExerciseApi,
+    private val names: ExerciseNames
+) {
     private val userDao = db.userDao()
     private val exerciseDao = db.exerciseDao()
     private val workoutDao = db.workoutDao()
@@ -47,11 +52,11 @@ class FitRepository(db: AppDatabase, private val exerciseApi: ExerciseApi) {
     suspend fun refreshExercisesFromNetwork(): ImportResult {
         val russianId = findRussianLanguageId()
         var remote = exerciseApi.getExercises(language = russianId).results.orEmpty()
-            .mapNotNull { it.toExercise(listOf(russianId)) }
+            .mapNotNull { it.toExercise(listOf(russianId), names) }
         // Если русских переводов нет, показываем английские.
         if (remote.isEmpty()) {
             remote = exerciseApi.getExercises(language = ExerciseApi.LANGUAGE_ENGLISH).results.orEmpty()
-                .mapNotNull { it.toExercise(listOf(ExerciseApi.LANGUAGE_ENGLISH)) }
+                .mapNotNull { it.toExercise(listOf(ExerciseApi.LANGUAGE_ENGLISH), names) }
         }
         if (remote.isEmpty()) throw EmptyCatalogException()
 
