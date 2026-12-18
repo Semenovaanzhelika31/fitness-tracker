@@ -6,11 +6,13 @@ import com.example.fittracker.data.model.User
 import com.example.fittracker.data.model.Workout
 import com.example.fittracker.data.model.WorkoutExercise
 import com.example.fittracker.data.model.WorkoutExerciseWithExercise
+import com.example.fittracker.data.model.WorkoutPhoto
 import com.example.fittracker.data.model.WorkoutSet
 import com.example.fittracker.data.remote.ExerciseApi
 import com.example.fittracker.data.remote.toExercise
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 /** Результат загрузки каталога из сети. */
 data class ImportResult(val total: Int, val added: Int)
@@ -25,6 +27,7 @@ class FitRepository(db: AppDatabase, private val exerciseApi: ExerciseApi) {
     private val workoutDao = db.workoutDao()
     private val workoutExerciseDao = db.workoutExerciseDao()
     private val setDao = db.workoutSetDao()
+    private val photoDao = db.workoutPhotoDao()
 
     // ---- Read ----
     val users: Flow<List<User>> = userDao.observeAll()
@@ -34,6 +37,7 @@ class FitRepository(db: AppDatabase, private val exerciseApi: ExerciseApi) {
     fun workoutExercises(workoutId: Long): Flow<List<WorkoutExerciseWithExercise>> =
         workoutExerciseDao.observeByWorkout(workoutId)
     fun sets(workoutId: Long): Flow<List<WorkoutSet>> = setDao.observeByWorkout(workoutId)
+    fun photos(workoutId: Long): Flow<List<WorkoutPhoto>> = photoDao.observeByWorkout(workoutId)
 
     // ---- Сеть ----
     /**
@@ -86,10 +90,25 @@ class FitRepository(db: AppDatabase, private val exerciseApi: ExerciseApi) {
     suspend fun save(set: WorkoutSet): Long =
         if (set.id == 0L) setDao.insert(set) else { setDao.update(set); set.id }
 
+    // ---- Фотоотчёты ----
+    suspend fun addPhoto(workoutId: Long, file: File): Long =
+        photoDao.insert(
+            WorkoutPhoto(workoutId = workoutId, filePath = file.absolutePath, createdAt = System.currentTimeMillis())
+        )
+
+    suspend fun delete(photo: WorkoutPhoto) {
+        File(photo.filePath).delete()
+        photoDao.delete(photo)
+    }
+
     // ---- Delete ----
     suspend fun delete(user: User) = userDao.delete(user)
     suspend fun delete(exercise: Exercise) = exerciseDao.delete(exercise)
-    suspend fun delete(workout: Workout) = workoutDao.delete(workout)
+    suspend fun delete(workout: Workout) {
+        // Файлы фотоотчётов удаляем вместе с тренировкой, строки в БД удалятся каскадом.
+        photoDao.getByWorkout(workout.id).forEach { File(it.filePath).delete() }
+        workoutDao.delete(workout)
+    }
     suspend fun delete(item: WorkoutExercise) = workoutExerciseDao.delete(item)
     suspend fun delete(set: WorkoutSet) = setDao.delete(set)
 }

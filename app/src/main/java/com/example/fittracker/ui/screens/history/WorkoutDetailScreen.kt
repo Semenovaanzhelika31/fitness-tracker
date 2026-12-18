@@ -55,6 +55,7 @@ fun WorkoutDetailScreen(
     val items by viewModel.items.collectAsStateWithLifecycle()
     val sets by viewModel.sets.collectAsStateWithLifecycle()
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
+    val photos by viewModel.photos.collectAsStateWithLifecycle()
 
     var showPicker by remember { mutableStateOf(false) }
     var orderTarget by remember { mutableStateOf<WorkoutExerciseWithExercise?>(null) }
@@ -93,6 +94,14 @@ fun WorkoutDetailScreen(
                             if (current.notes.isNotBlank()) Text(current.notes, style = MaterialTheme.typography.bodySmall)
                         }
                     }
+                }
+                item {
+                    PhotoReportSection(
+                        photos = photos,
+                        onPhotoFile = viewModel::addPhotoFile,
+                        onPhotoUri = viewModel::addPhotoUri,
+                        onDelete = viewModel::deletePhoto
+                    )
                 }
                 item {
                     Button(onClick = { showPicker = true }) {

@@ -9,8 +9,14 @@ import com.example.fittracker.data.model.Exercise
 import com.example.fittracker.data.model.Workout
 import com.example.fittracker.data.model.WorkoutExercise
 import com.example.fittracker.data.model.WorkoutExerciseWithExercise
+import com.example.fittracker.data.model.WorkoutPhoto
 import com.example.fittracker.data.model.WorkoutSet
+import com.example.fittracker.media.PhotoStorage
 import com.example.fittracker.ui.navigation.WorkoutDetailRoute
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import android.net.Uri
+import java.io.File
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -34,6 +40,26 @@ class WorkoutDetailViewModel(
 
     val exercises: StateFlow<List<Exercise>> = repository.exercises
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val photos: StateFlow<List<WorkoutPhoto>> = repository.photos(workoutId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // ---- фотоотчёт ----
+    fun addPhotoFile(file: File) {
+        viewModelScope.launch { repository.addPhoto(workoutId, file) }
+    }
+
+    /** Фото из системного выбора копируется в папку приложения, чтобы не зависеть от галереи. */
+    fun addPhotoUri(uri: Uri) {
+        viewModelScope.launch {
+            val file = withContext(Dispatchers.IO) { PhotoStorage.copyFromUri(getApplication<Application>(), uri) }
+            if (file != null) repository.addPhoto(workoutId, file)
+        }
+    }
+
+    fun deletePhoto(photo: WorkoutPhoto) {
+        viewModelScope.launch { repository.delete(photo) }
+    }
 
     // ---- упражнения тренировки ----
     fun addExercise(exercise: Exercise) {

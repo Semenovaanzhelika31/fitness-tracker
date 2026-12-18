@@ -100,3 +100,24 @@ data class WorkoutSet(
     val durationSeconds: Int = 0,
     val distanceMeters: Int = 0
 )
+
+/** Фотоотчёт тренировки. Сам файл лежит в закрытой папке приложения, в БД хранится путь. */
+@Entity(
+    tableName = "workout_photos",
+    foreignKeys = [
+        ForeignKey(
+            entity = Workout::class,
+            parentColumns = ["id"],
+            childColumns = ["workoutId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("workoutId")]
+)
+data class WorkoutPhoto(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val workoutId: Long,
+    val filePath: String,
+    /** Время добавления, миллисекунды (epoch). */
+    val createdAt: Long
+)

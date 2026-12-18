@@ -11,6 +11,7 @@ import com.example.fittracker.data.model.User
 import com.example.fittracker.data.model.Workout
 import com.example.fittracker.data.model.WorkoutExercise
 import com.example.fittracker.data.model.WorkoutExerciseWithExercise
+import com.example.fittracker.data.model.WorkoutPhoto
 import com.example.fittracker.data.model.WorkoutSet
 import kotlinx.coroutines.flow.Flow
 
@@ -99,4 +100,19 @@ interface WorkoutSetDao {
             "ORDER BY sets.setNumber"
     )
     fun observeByWorkout(workoutId: Long): Flow<List<WorkoutSet>>
+}
+
+@Dao
+interface WorkoutPhotoDao {
+    @Insert
+    suspend fun insert(photo: WorkoutPhoto): Long
+
+    @Delete
+    suspend fun delete(photo: WorkoutPhoto)
+
+    @Query("SELECT * FROM workout_photos WHERE workoutId = :workoutId ORDER BY createdAt")
+    fun observeByWorkout(workoutId: Long): Flow<List<WorkoutPhoto>>
+
+    @Query("SELECT * FROM workout_photos WHERE workoutId = :workoutId")
+    suspend fun getByWorkout(workoutId: Long): List<WorkoutPhoto>
 }
